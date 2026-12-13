@@ -151,7 +151,16 @@ def main():
                      'last': r['last'], 'times': [], 'note': note,
                      'from': r['start'], 'to': r['end'], 'via': '', 'head': r.get('interval') or '',
                      'tp': r['type']})
+    # 템플릿의 지하철역 목록을 읽어 DATA.bus.subway 로 옮긴다(가이드 /guide/bus/ 에도 쓴다)
+    subway = []
+    msub = re.search(r"const SUBWAY = \[(.*?)\n\];", open(TPL, encoding='utf-8').read(), re.S)
+    if msub:
+        for o in re.finditer(r"\{\s*s:'([^']+)'\s*,\s*lines:\[([^\]]*)\]\s*,\s*ex:'([^']*)'\s*\}", msub.group(1)):
+            lines = [x.strip()[1:-1] for x in o.group(2).split(',') if x.strip()]
+            subway.append({'s': o.group(1), 'lines': lines, 'ex': o.group(3)})
+
     bus = {'city': city,
+           'subway': subway,
            'term_info': {'name': '동서울터미널 (인접)', 'addr': '서울 광진구 강변역로 50 · 강동구청에서 차로 약 20분',
                          'tel': '', 'date': '2026-12-13 기준'},
            'note': '강동구를 지나는 지하철은 5호선(천호·강동·길동·굽은다리·명일·고덕·상일동·강일), 8호선(암사·천호·강동구청·암사역사공원), '

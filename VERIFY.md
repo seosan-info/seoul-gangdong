@@ -26,8 +26,9 @@
 ## 가이드 페이지
 
 - `guide/` · `guide/{hospital,mart,sports,kids,trip,event,deal,bus,dong}/` · 동별 9쪽 = **19쪽 전부 HTTP 200**
+- `guide/bus/`에 시내버스 30개 노선 표(기점·경유·종점·배차), 지하철역 14곳 표, 동서울터미널(인접) 안내를 함께 실었다
 - 384·390·1280px 모두 가로 넘침 0, 본문 `undefined`/`NaN` 0
-- `sitemap.xml` 19 URL(루트 + guide 19) · `robots.txt` · `manifest.json` · `sw.js` · 아이콘 3종 · `banner.jpg` · `og.jpg` 전부 200
+- `sitemap.xml` 20 URL(루트 + guide 19, 동 9곳 포함) · `robots.txt` · `manifest.json` · `sw.js` · 아이콘 3종 · `banner.jpg` · `og.jpg` 전부 200
 
 ## 남은 확인 필요
 

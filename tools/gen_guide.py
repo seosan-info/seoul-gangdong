@@ -1754,6 +1754,13 @@ def _routes_sections(bus):
             ["행선지", "구분", "요금", "소요", "비고"],
             [[t.get("dest"), t.get("kind"), t.get("fare"), t.get("dur"), t.get("note")] for t in gt])))
 
+    # D-2) 서울 (city / subway / term_info)
+    sw = [x for x in (bus.get("subway") or []) if isinstance(x, dict)]
+    if sw:
+        secs.append(("지하철역", "", _table(
+            ["역", "노선", "출구·환승 안내"],
+            [[x.get("s"), " · ".join(x.get("lines") or []), x.get("ex")] for x in sw])))
+
     # E) 논산·부여 (routes {지역: [...]} / hubs / fares / city_codes)
     routes = bus.get("routes")
     if isinstance(routes, dict):
