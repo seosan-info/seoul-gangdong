@@ -1,0 +1,7 @@
+raw/hira/
+raw/*.log
+raw/log_*
+build/__pycache__/
+__pycache__/
+out/
+*.bak
