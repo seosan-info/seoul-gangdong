@@ -148,8 +148,12 @@ def main():
     for r in rows:
         note = f"{r['type']}버스" + (f" · 배차 {r['interval']}" if r.get('interval') else '')
         city.append({'no': r['no'], 'dest': f"{r['start']} → {r['end']}", 'first': r['first'],
-                     'last': r['last'], 'times': [], 'note': note})
+                     'last': r['last'], 'times': [], 'note': note,
+                     'from': r['start'], 'to': r['end'], 'via': '', 'head': r.get('interval') or '',
+                     'tp': r['type']})
     bus = {'city': city,
+           'term_info': {'name': '동서울터미널 (인접)', 'addr': '서울 광진구 강변역로 50 · 강동구청에서 차로 약 20분',
+                         'tel': '', 'date': '2026-12-13 기준'},
            'note': '강동구를 지나는 지하철은 5호선(천호·강동·길동·굽은다리·명일·고덕·상일동·강일), 8호선(암사·천호·강동구청·암사역사공원), '
                    '9호선(둔촌오륜·중앙보훈병원) 14개 역입니다. 서울 시내버스는 국토교통부 TAGO에 등록되지 않아 실시간 도착정보는 '
                    '카카오맵·서울시 버스정보(bus.seoul.go.kr)에서 확인합니다. 시외·고속버스는 인접한 동서울터미널(광진구 강변역)을 이용합니다.'}
