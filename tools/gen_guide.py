@@ -212,9 +212,39 @@ def _extract_array(src: str, varname: str):
     return None
 
 
+def _data_file_key(f: Path):
+    """data/ 파일 순서 — places.json 이 places-2.json 보다 먼저 오게 한다(원래 목록 순서 유지)."""
+    m = re.match(r"(.+?)(?:-(\d+))?\.json$", f.name)
+    if not m:
+        return (f.name, 1)
+    return (m.group(1), int(m.group(2)) if m.group(2) else 1)
+
+
+def _load_split_data(repo: Path) -> dict:
+    """index.html 인라인 DATA 를 data/*.json 으로 나눈 사이트(2026-12-14 경량화)용."""
+    d = repo / "data"
+    if not d.is_dir():
+        raise ValueError("index.html 에 const DATA 가 없고 data/ 폴더도 없습니다")
+    data: dict = {}
+    for f in sorted(d.glob("*.json"), key=_data_file_key):
+        part = json.loads(f.read_text(encoding="utf-8"))
+        if not isinstance(part, dict):
+            continue
+        for k, v in part.items():
+            # places-2.json 처럼 한 목록을 나눠 담은 파일은 덮어쓰지 않고 이어 붙인다(2026-12-14).
+            if isinstance(data.get(k), list) and isinstance(v, list):
+                data[k] = data[k] + v
+            else:
+                data[k] = v
+    if not data:
+        raise ValueError("data/*.json 이 비어 있습니다")
+    return data
+
+
 def load_data(repo: Path) -> dict:
     src = (repo / "index.html").read_text(encoding="utf-8")
-    data = _extract_object(src)
+    # 인라인 DATA 가 없으면 data/*.json 에서 읽는다(2MB 이하 경량화 사이트).
+    data = _extract_object(src) if "const DATA" in src else _load_split_data(repo)
     # 병의원 데이터가 별도 파일로 분리된 사이트(iksan, jeongeup 등) 병합
     for m in re.finditer(r'<script src="([^"]*data-[^"]+\.js)"', src):
         f = repo / m.group(1)
@@ -312,7 +342,6 @@ BAND_LABEL = OrderedDict(
     [
         ("1h", "차로 1시간 이내"),
         ("2h", "차로 1시간 ~ 2시간"),
-        ("3h", "차로 2시간 ~ 3시간"),
     ]
 )
 
@@ -889,7 +918,7 @@ def build_guide_home(site: Site, tabs: list):
     total = sum(site.tabs[k] for k in ("hospital", "mart", "sports", "kids", "trip"))
     body = [f'<ul class="sum">']
     body.append(f'<li>병의원·약국 <b>{fmt(site.tabs["hospital"])}곳</b> · 마트·편의 <b>{fmt(site.tabs["mart"])}곳</b> · 운동·체육 <b>{fmt(site.tabs["sports"])}곳</b> · 놀이터·키즈 <b>{fmt(site.tabs["kids"])}곳</b></li>')
-    body.append(f'<li>아이 나들이 <b>{fmt(site.tabs["trip"])}곳</b> (차로 3시간 안) · 축제·공연·전시 <b>{fmt(site.tabs["event"])}건</b> · 할인 브랜드 <b>{fmt(site.tabs["deal"])}개</b></li>')
+    body.append(f'<li>아이 나들이 <b>{fmt(site.tabs["trip"])}곳</b> (차로 2시간 안) · 축제·공연·전시 <b>{fmt(site.tabs["event"])}건</b> · 할인 브랜드 <b>{fmt(site.tabs["deal"])}개</b></li>')
     body.append("</ul>")
     body.append(f'<p class="note">사이트에 수록된 장소·행사 <b>{fmt(total)}곳</b>을 주제별로 나눠 정리했습니다. 목록을 누르면 이름·주소·전화·영업시간까지 한 번에 볼 수 있습니다.</p>')
     body.append("<h2>주제별 목록</h2>")
@@ -1002,7 +1031,7 @@ TAB_INTRO = {
     "mart": "{label} 마트·편의점·생활용품 매장",
     "sports": "{label} 헬스·요가·골프·태권도·공공체육 시설",
     "kids": "{label} 근린공원·놀이터·키즈카페",
-    "trip": "{label}에서 차로 3시간 안 아이 나들이",
+    "trip": "{label}에서 차로 2시간 안 아이 나들이",
     "event": "{label} 근처 축제·공연·전시 일정",
     "deal": "{label} 매장에서 쓸 수 있는 할인·이벤트",
     "bus": "{label} 시내버스·시외버스 시간표",
@@ -1090,11 +1119,11 @@ def build_kids_page(site: Site, tabs: list):
 def build_trip_page(site: Site, tabs: list):
     path = "guide/trip/"
     items = site.kids
-    title = f"{site.label} 아이랑 갈만한곳 — 나들이·실내 체험 {fmt(len(items))}곳 (차로 3시간 안) | {site.label} 생활정보"
-    desc = (f"{site.label} 아이랑 갈 만한 곳 {fmt(len(items))}곳 — 기준점에서 차로 3시간 안. "
-            f"1시간 이내 {fmt(len([k for k in items if k.get('band')=='1h']))}곳, 1~2시간 {fmt(len([k for k in items if k.get('band')=='2h']))}곳, 2~3시간 {fmt(len([k for k in items if k.get('band')=='3h']))}곳을 권역별로 정리했습니다.")
-    h1 = f"{site.label}에서 차로 3시간 안 아이 나들이 {fmt(len(items))}곳"
-    lead = f"{site.label}을 기준으로 차로 1시간·2시간·3시간 안에 닿는 아이 나들이 장소 {fmt(len(items))}곳입니다. 요금과 운영시간, 실내·야외 여부를 함께 적었습니다."
+    title = f"{site.label} 아이랑 갈만한곳 — 나들이·실내 체험 {fmt(len(items))}곳 (차로 2시간 안) | {site.label} 생활정보"
+    desc = (f"{site.label} 아이랑 갈 만한 곳 {fmt(len(items))}곳 — 기준점에서 차로 2시간 안. "
+            f"1시간 이내 {fmt(len([k for k in items if k.get('band')=='1h']))}곳, 1~2시간 {fmt(len([k for k in items if k.get('band')=='2h']))}곳을 권역별로 정리했습니다.")
+    h1 = f"{site.label}에서 차로 2시간 안 아이 나들이 {fmt(len(items))}곳"
+    lead = f"{site.label}을 기준으로 차로 1시간·2시간 안에 닿는 아이 나들이 장소 {fmt(len(items))}곳입니다. 요금과 운영시간, 실내·야외 여부를 함께 적었습니다."
     body = []
     for band, blabel in BAND_LABEL.items():
         arr = [k for k in items if k.get("band") == band]

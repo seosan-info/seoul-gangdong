@@ -5,3 +5,8 @@ build/__pycache__/
 __pycache__/
 out/
 *.bak
+
+build/
+raw/
+VERIFY.md
+index.template.html
