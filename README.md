@@ -2,7 +2,7 @@
 
 ## 배포·정비 (2026-12-21)
 
-- GitHub `seosan-info/seoul-gangdong` 공개 저장소 개통 · GitHub Pages(`main /`) 활성화 · `https://seosan-info.github.io/seoul-gangdong/`
+- GitHub `seosan-info/seoul-gangdong` 공개 저장소 개통 · GitHub Pages(`main /`) 활성화 · `https://today-local.com/seoul-gangdong/`
 - `index.html` 인라인 DATA 를 `data/*.json` 으로 외부화(2MB 이하 경량화), `tools/gen_guide.py` 가 `data/*.json` 을 읽도록 패치
 - 지도: Leaflet/OSM 제거 → NAVER Maps API v3(`ncpKeyId=rsoqu5pd31`), `naverBusUrl` 모바일(`m.map.naver.com/bus/search`)·PC 분기
 - 9번째 탭 `🎁 무료퀴즈`(free-quiz 링크)로 통일, 2026-12-21 기준 만료 할인·종료 축제 정리·신규 할인 반영
@@ -11,9 +11,9 @@
 서울특별시 강동구(법정동 천호·성내·명일·길·암사·둔촌·고덕·상일·강일동) 생활정보를 한 장에 모은 정적 사이트입니다.
 `seosan-info` 공통 구조(9개 탭 · 2026-12-12 슬림 UI · 쿠팡 `intent://` 미사용 원본 링크)를 따릅니다.
 
-- 주소: `https://seosan-info.github.io/seoul-gangdong/`
+- 주소: `https://today-local.com/seoul-gangdong/`
 - 상단 허브: `/seoul/?me=1` (서울 통합생활정보)
-- 맨 위 띠배너: `https://seosan-info.github.io/hotdeal/` (`data-hotdeal-topbar="1"`)
+- 맨 위 띠배너: `https://today-local.com/hotdeal/` (`data-hotdeal-topbar="1"`)
 
 > 2026-12-21 GitHub 저장소 개통 · `main /` Pages 활성화 · 경량화(`data/*.json`) · 네이버 지도 전환 완료.
 
